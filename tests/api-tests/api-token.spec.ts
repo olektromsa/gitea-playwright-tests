@@ -4,6 +4,7 @@ import fs from 'fs';
     let PAT = process.env.ADMIN_TOKEN
     let ctx;
     let api: APIRequestContext;
+    const apiURL = 'http://localhost:3000/api/v1'
 
 test.describe('Basic requests as admin user', () => {
     
@@ -11,7 +12,7 @@ test.describe('Basic requests as admin user', () => {
     const email = `qa_user+${randomPref}@example.com`
     const username = `Qa_Auto_User${randomPref}`
     const password = 'Test123!'
-    const apiURL = 'http://localhost:3000/api/v1'
+
 
 
     test.beforeAll(async() => {
@@ -140,30 +141,24 @@ test.describe('Basic requests as admin user', () => {
             console.log('Repo', repoName, 'data: ',body)
         })
         test('Delete newly created repo', async()=>{
-                let repoName = `${baseName}`
-                console.log('Repository Name for Delete: ', repoName)
+                const response = await api.get(`${apiURL}/user/repos`)    
+                expect(response.status()).toBe(200);
                 const getOwnerName = await api.get(`${apiURL}/user`)
-                const body = await getOwnerName.json()
-                const owner = body.username
-                let response = await api.delete(`${apiURL}/repos/${owner}/${repoName}`)
-                if(response.status() === 404) {
-                    repoName = `${baseName}-${datePref}`
-                    response = await api.delete(`${apiURL}/repos/${owner}/${repoName}`)
-                }
-                console.log("Delete Repository status code: ", response.status())
-                expect(response.status()).toBe(204);
-                console.log(`Repository with name: ${repoName} was sucessfully Deleted`)
-                
-            })
-        
+                expect(getOwnerName.status()).toBe(200);
+                const userBody = await getOwnerName.json()
+                const owner = userBody.username
+                const repoBody = await response.json()
+                const lastObject = repoBody[repoBody.length - 1];
+                const repoName = lastObject.name
+                console.log("Repository to be deleted: ", repoName)
+                const repoDelete = await api.delete(`${apiURL}/repos/${owner}/${repoName}`)
+                await expect(repoDelete).toBeOK()
+        })
     })
-
-
-    
 });
 
 
-test.describe('Deleting external data', () => {
+test.describe('Bulk deleting', () => {
     test.beforeAll(async({browser}) => {
         
         ctx = await browser.newContext(); 
@@ -197,5 +192,27 @@ test.describe('Deleting external data', () => {
             const usersLeft = (await postDeleteResponse.json() as { username: string }[])
             .map(u => u.username);
             console.log(usersLeft)
+    })
+    test('delete all repositories for authenticated user',async() => {
+            const getOwnerName = await api.get(`${apiURL}/user`)
+            const userBody = await getOwnerName.json()
+            const owner = userBody.username
+            const response = await api.get(`${apiURL}/user/repos`)
+            const repoBody = await response.json()
+            let repos = repoBody.map((repo: any) => {
+                return repo.name
+            })
+            console.log("List of existing repositories' names: ", repos)
+
+            for(const name of repos) {
+                console.log(name)
+                const response = await api.delete(`${apiURL}/repos/${owner}/${name}`)
+                await expect(response).toBeOK()
+            }
+
+            const postDeleteResponse = await api.get(`${apiURL}/user/repos`)
+            const reposLeft = (await postDeleteResponse.json() as { name: string }[])
+            .map(r => r.name);
+            console.log("Repositories left after delete: ", reposLeft)
     })
 })    
