@@ -36,10 +36,9 @@ let PAT = ''
 let ctx;
 
 test('Create user and save state', async({page}) => {
-    const randomPref = Date.now();
-    const username = `Qa_Auto_User${randomPref}`
+    const username = `qa_user`
     const password = "Test123!"
-    const email = `qa_user+${randomPref}@example.com`
+    const email = `qa_user@example.com`
     signInPage = new SignInPage(page);
     createRepoPage = new CreateRepositoryPage(page);
     registerPage = new RegisterPage(page);
