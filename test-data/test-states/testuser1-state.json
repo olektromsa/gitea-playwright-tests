@@ -2,7 +2,7 @@
   "cookies": [
     {
       "name": "i_like_gitea",
-      "value": "255c6ec06ca797ef",
+      "value": "eeac47ff24f9b708",
       "domain": "localhost",
       "path": "/",
       "expires": -1,
@@ -22,10 +22,10 @@
     },
     {
       "name": "_csrf",
-      "value": "9vGZ1Il-CEQX4MXOd2KGxmIZdbY6MTc2MjE4Mjg5Njg2MDcxMzMzMw",
+      "value": "fTDjGUmKdVzvZMkZ6-weaWeyf6U6MTc2MzU2NzQzMjQzNTI3Njc1MQ",
       "domain": "localhost",
       "path": "/",
-      "expires": 1762269296.869991,
+      "expires": 1763653832.446625,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"
