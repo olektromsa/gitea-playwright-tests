@@ -14,6 +14,14 @@ test('Install Gitea with basic settings', async ({ page }) => {
 
     test.skip(!(await wizardHeading.isVisible()), 'Gitea is already installed');
 
+    // a plain `gitea web` suggests MySQL, the Docker image suggests SQLite
+    const dbTypeDropdown = page.locator('.ui.dropdown').filter({ has: page.locator('#db_type') });
+    if ((await page.locator('#db_type').inputValue()) !== 'sqlite3') {
+        await dbTypeDropdown.click();
+        await dbTypeDropdown.locator('.item[data-value="sqlite3"]').click();
+    }
+    await expect(page.locator('#db_type')).toHaveValue('sqlite3');
+
     // registration is disabled by default in new Gitea versions
     await page.locator('input[name="disable_registration"]').uncheck();
     await page.locator('input[name="enable_update_checker"]').uncheck();
