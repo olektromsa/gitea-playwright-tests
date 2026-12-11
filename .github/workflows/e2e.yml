@@ -28,6 +28,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Pull images (with retries)
+        run: |
+          for i in 1 2 3 4 5; do
+            docker compose pull gitea && docker pull mcr.microsoft.com/playwright:v1.55.0-jammy && exit 0
+            echo "Pull failed (attempt $i), retrying in 15s..."; sleep 15
+          done
+          exit 1
+
       - name: Run Gitea + Playwright tests (Docker Compose)
         run: docker compose up --build --abort-on-container-exit --exit-code-from tests
 

@@ -7,7 +7,7 @@ End-to-end UI and API test suite for [Gitea](https://about.gitea.com/) (self-hos
 ## Tech stack
 
 - **Playwright Test** (TypeScript, strict mode) — UI and API testing
-- **Docker / Docker Compose** — disposable Gitea instance (pinned to `28.4.0`) + test runner
+- **Docker / Docker Compose** — disposable Gitea instance (pinned to `28.4.0`, pulled from the official `docker.gitea.com` registry) + test runner
 - **GitHub Actions** — type check → tests in Docker Compose → HTML report published to GitHub Pages
 - **Allure** reporter (results generated alongside the HTML report)
 
