@@ -10,12 +10,9 @@ import { readToken } from '../test-data/users';
 type ApiFixtures = {
     userService: UserService;
     repoService: RepositoryService;
-    /** Anonymous clients — no Authorization header. */
     anonUserService: UserService;
     anonRepoService: RepositoryService;
-    /** A fresh user created via the admin API and purged after the test. */
     tempUser: TestUserCreate & { response: UserResponse };
-    /** A fresh repository of the admin user, deleted after the test. */
     tempRepo: RepoResponse;
 };
 

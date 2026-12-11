@@ -5,7 +5,6 @@ export interface TestUserCreate {
   must_change_password?: boolean;
 }
 
-/** Subset of Gitea's User object used in assertions. */
 export interface UserResponse {
   id: number;
   login: string;

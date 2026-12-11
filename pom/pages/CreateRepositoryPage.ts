@@ -11,7 +11,6 @@ export default class CreateRepositoryPage extends BasePage {
     private readonly createRepoButton: Locator = this.page.getByRole('button', { name: 'Create Repository' });
     readonly errorMessage: Locator = this.page.locator('.flash-error');
 
-    /** Fomantic UI dropdown identified by the name of its hidden form input. */
     private dropdown(inputName: string): Locator {
         return this.page.locator('form .ui.dropdown').filter({ has: this.page.locator(`input[name="${inputName}"]`) });
     }

@@ -15,7 +15,6 @@ type UiFixtures = {
     repositoryPage: RepositoryPage;
 };
 
-/** UI page objects + API services (for test data setup/cleanup). */
 export const test = api.extend<UiFixtures>({
     header: async ({ page }, use) => use(new Header(page)),
     signInPage: async ({ page }, use) => {

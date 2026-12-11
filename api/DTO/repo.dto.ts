@@ -13,7 +13,6 @@ export interface RepoPatch {
   default_branch?: string;
 }
 
-/** Subset of Gitea's Repository object used in assertions. */
 export interface RepoResponse {
   id: number;
   name: string;

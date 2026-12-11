@@ -1,7 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-/** Admin user created by the setup project (the first registered Gitea user becomes admin). */
 export const ADMIN_USER = {
     username: 'qa_user',
     email: 'qa_user@example.com',

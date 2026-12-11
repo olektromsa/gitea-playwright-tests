@@ -18,7 +18,6 @@ export default defineConfig({
   },
   projects: [
     {
-      // Installs Gitea, registers the admin user, saves session + API token into .auth/
       name: 'setup',
       testMatch: ['setup/**/*.spec.ts'],
       fullyParallel: false,

@@ -20,10 +20,6 @@ export default class RegisterPage extends BasePage {
         await this.confirmPasswordField.fill(confirmPassword);
         await this.registerButton.click();
     }
-    /** Kept for the setup project. */
-    async registerNewUser(username: string, email: string, password: string) {
-        await this.register(username, email, password);
-    }
     async clickSignInNowLink() {
         await this.signInNowLink.click();
     }

@@ -2,7 +2,6 @@ import { APIResponse } from '@playwright/test';
 import BaseService from './BaseService';
 import { RepoPatch, RepoRequest } from '../DTO/repo.dto';
 
-/** Gitea repository endpoints: https://docs.gitea.com/api */
 export default class RepositoryService extends BaseService {
     createRepo(repo: RepoRequest): Promise<APIResponse> {
         return this.request.post('/api/v1/user/repos', { headers: this.headers, data: repo });
