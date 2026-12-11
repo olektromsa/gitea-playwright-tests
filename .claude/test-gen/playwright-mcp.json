@@ -1,0 +1,13 @@
+{
+  "browser": {
+    "isolated": true,
+    "launchOptions": {
+      "headless": true
+    },
+    "contextOptions": {
+      "locale": "en-US",
+      "viewport": { "width": 1280, "height": 800 },
+      "storageState": "../../.auth/qa_user.json"
+    }
+  }
+}
