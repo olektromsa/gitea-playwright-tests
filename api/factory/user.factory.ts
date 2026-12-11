@@ -1,17 +1,15 @@
-import { TestUserCreate } from "../DTO/user.dto";
+import { TestUserCreate } from '../DTO/user.dto';
+import { uniqueSuffix } from '../../test-data/users';
 
 export class UserFactory {
-  static create(
-    username?: string,
-    email?: string,
-    password: string = 'Test123!'
-  ): TestUserCreate {
-    const randomPref = Date.now();
-
+  static create(overrides: Partial<TestUserCreate> = {}): TestUserCreate {
+    const suffix = uniqueSuffix();
     return {
-      username: username ?? `QA_Auto_User${randomPref}`,
-      email: email ?? `qa_user+${randomPref}@example.com`,
-      password
+      username: `qa_auto_${suffix}`,
+      email: `qa_auto_${suffix}@example.com`,
+      password: 'Test123!',
+      must_change_password: false,
+      ...overrides,
     };
   }
 }

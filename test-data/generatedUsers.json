@@ -1,8 +1,0 @@
-{
-  "randomUser1": {
-    "userName": "qa_user",
-    "email": "qa_user@example.com",
-    "password": "Test1234",
-    "PAT": ""
-  }
-}

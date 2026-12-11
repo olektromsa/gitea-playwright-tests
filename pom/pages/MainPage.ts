@@ -1,14 +1,16 @@
-import { expect, Locator, Page } from "@playwright/test";
-import BasePage from "../BasePage";
+import { expect, Locator } from '@playwright/test';
+import BasePage from '../BasePage';
 
+/** Dashboard shown to a signed-in user at "/". */
 export default class MainPage extends BasePage {
-    readonly userName: Locator = this.page.locator('//span[@class="text"]//span[contains(@class, "gt-ellipsis")]')
-   private readonly createRepositoryButton: Locator = this.page.locator('//a[contains(@data-tooltip-content, "New Repository")]')
+    private readonly newRepositoryLink: Locator = this.page.getByRole('link', { name: 'New Repository' });
+    readonly noActivityHeading: Locator = this.page.getByRole('heading', { name: 'No Activity' });
 
-
-   async clickNewRepositoryButton() {
-    await this.createRepositoryButton.click();
-    await expect(this.page).toHaveURL('/repo/create')
-   }
+    async openPage() {
+        await this.page.goto('/');
+    }
+    async clickNewRepository() {
+        await this.newRepositoryLink.click();
+        await expect(this.page).toHaveURL('/repo/create');
+    }
 }
-

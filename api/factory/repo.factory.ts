@@ -1,17 +1,14 @@
-import { RepoRequest } from "../DTO/repo.dto";
+import { RepoRequest } from '../DTO/repo.dto';
+import { uniqueSuffix } from '../../test-data/users';
 
 export class RepoFactory {
-  static create(
-    name?: string,
-    branch: string = 'main',
-    description: string = 'Test123!'
-  ): RepoRequest {
-    const randomPref = Date.now();
-
+  static create(overrides: Partial<RepoRequest> = {}): RepoRequest {
     return {
-      name: name ?? `Repo_${randomPref}`,
-      default_branch: branch,
-      description: description
+      name: `repo_${uniqueSuffix()}`,
+      default_branch: 'main',
+      description: 'Created by API tests',
+      private: false,
+      ...overrides,
     };
   }
 }

@@ -1,31 +1,31 @@
-import { test, expect } from '@playwright/test';
-import RegisterPage from '../../pom/pages/RegisterPage';
+import { test, expect } from '../../fixtures/ui.fixture';
+import { UserFactory } from '../../api/factory/user.factory';
+import { ADMIN_USER } from '../../test-data/users';
 
-test.describe('Register user tests', () => {
-    let reg: RegisterPage;
-    
-    test.beforeEach(async ({page}) => {
-        reg = new RegisterPage(page);
-        await reg.openPage();
-    })
-    
-   test('register valid user', async ({page}) => {
-    let password = 'Test123!'
-    let username = 'TestUser'
-    await reg.registerNewUser(username, 'testmail@gmail.com', password);
-    await expect(page.locator('//span[@class="text"]//span[contains(@class, "gt-ellipsis")]')).toHaveText(username);
+test.describe('Registration', () => {
+    test('new user can register and is signed in', async ({ registerPage, header, userService }) => {
+        const user = UserFactory.create();
+        await registerPage.register(user.username, user.email, user.password);
+        await header.expectSignedInAs(user.username);
+        await userService.deleteUserAsAdmin(user.username);
+    });
 
-   })
-   test('Verify Error message with user is already registered', async() => {
-    let password = 'Test123!'
-    let username = 'TestUser'
-    await reg.registerNewUser(username, 'testmail@gmail.com', password);
-    await reg.verifyErrorMessageIsShown();
-    await expect(reg.ErrorMessage).toContainText('The username is already taken')
-   })
+    test('already taken username is rejected', async ({ registerPage, page }) => {
+        const user = UserFactory.create({ username: ADMIN_USER.username });
+        await registerPage.register(user.username, user.email, user.password);
+        await expect(registerPage.errorMessage).toContainText('The username is already taken.');
+        await expect(page).toHaveURL('/user/sign_up');
+    });
 
-    test('Redirection to Register page', async({page}) => {
-        await reg.clickSignInLink();
-        await expect(page).toHaveURL('/user/login')
-    })
-})
+    test('mismatched password confirmation is rejected', async ({ registerPage, page }) => {
+        const user = UserFactory.create();
+        await registerPage.register(user.username, user.email, user.password, `${user.password}-typo`);
+        await expect(registerPage.errorMessage).toContainText('The passwords do not match.');
+        await expect(page).toHaveURL('/user/sign_up');
+    });
+
+    test('"Sign in now!" opens the sign-in page', async ({ registerPage, page }) => {
+        await registerPage.clickSignInNowLink();
+        await expect(page).toHaveURL('/user/login');
+    });
+});

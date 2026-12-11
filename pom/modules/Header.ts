@@ -1,16 +1,20 @@
-import { expect, Locator } from "@playwright/test";
+import { expect, Locator } from '@playwright/test';
 import BasePage from '../BasePage';
 
 export default class Header extends BasePage {
+    private readonly profileMenu: Locator = this.page.getByRole('menu', { name: 'Profile and Settings…' });
+    private readonly profileAvatar: Locator = this.profileMenu.getByRole('img');
+    readonly signInLink: Locator = this.page.getByRole('link', { name: 'Sign In' });
 
-    private readonly userAvatar: Locator = this.page.locator('.navbar-right img');
-    private readonly settingsMenuItem: Locator = this.page.locator('.navbar-right a[href$="/user/settings"]').first();
-
-    async clickUserAvatar() {
-        await this.userAvatar.click();
+    async expectSignedInAs(username: string) {
+        await expect(this.profileAvatar).toHaveAccessibleName(username);
     }
-    async clickSettingsMenuItem() {
-        await this.settingsMenuItem.click();
+    async openProfileMenuItem(item: 'Profile' | 'Settings' | 'Site Administration' | 'Sign Out') {
+        await this.profileMenu.click();
+        await this.profileMenu.getByRole('menuitem', { name: item }).click();
     }
-
+    async openUserSettings() {
+        await this.openProfileMenuItem('Settings');
+        await expect(this.page).toHaveURL(/\/user\/settings/);
+    }
 }

@@ -1,45 +1,30 @@
-import { expect, Locator, Page } from "@playwright/test";
-import BasePage from "../BasePage";
+import { Locator } from '@playwright/test';
+import BasePage from '../BasePage';
 
 export default class RegisterPage extends BasePage {
-    private readonly userNameField : Locator = this.page.locator('//input[@id="user_name"]')
-    private readonly emailField : Locator = this.page.locator('//input[@id="email"]')
-    private readonly passwordField : Locator = this.page.locator('//input[@id="password"]')
-    private readonly confirmPasswordField : Locator = this.page.locator('//input[@id="retype"]')
-    private readonly registerButton : Locator = this.page.locator('//button[contains(@class, "primary")]')
-    private readonly signInNow : Locator = this.page.locator('//div[@class="field"]//a[@href="/user/login"]')
-    readonly ErrorMessage : Locator = this.page.locator('//div[contains(@class, "flash-error")]//p')
-
+    private readonly userNameField: Locator = this.page.locator('#user_name');
+    private readonly emailField: Locator = this.page.locator('#email');
+    private readonly passwordField: Locator = this.page.locator('#password');
+    private readonly confirmPasswordField: Locator = this.page.locator('#retype');
+    private readonly registerButton: Locator = this.page.getByRole('button', { name: 'Register Account' });
+    private readonly signInNowLink: Locator = this.page.getByRole('link', { name: 'Sign in now!' });
+    readonly errorMessage: Locator = this.page.locator('.flash-error');
 
     async openPage() {
-        await this.page.goto('/user/sign_up')
+        await this.page.goto('/user/sign_up');
     }
-    async fillUsernameField(username: string) {
+    async register(username: string, email: string, password: string, confirmPassword = password) {
         await this.userNameField.fill(username);
-    }
-    async fillEmailField(email: string) {
         await this.emailField.fill(email);
-    }
-    async fillPasswordField(password: string) {
         await this.passwordField.fill(password);
-    }
-    async fillConfirmPasswordField(password: string) {
-        await this.confirmPasswordField.fill(password);
-    }
-    async clickRegisterButton() {
+        await this.confirmPasswordField.fill(confirmPassword);
         await this.registerButton.click();
     }
-    async clickSignInLink() {
-        await this.signInNow.click();
+    /** Kept for the setup project. */
+    async registerNewUser(username: string, email: string, password: string) {
+        await this.register(username, email, password);
     }
-    async verifyErrorMessageIsShown() {
-        await expect(this.ErrorMessage).toBeVisible()
-    }
-    async registerNewUser(username: string, email: string, password: string){
-        await this.fillUsernameField(username);
-        await this.fillEmailField(email);
-        await this.fillPasswordField(password)
-        await this.fillConfirmPasswordField(password)
-        await this.clickRegisterButton();
+    async clickSignInNowLink() {
+        await this.signInNowLink.click();
     }
 }

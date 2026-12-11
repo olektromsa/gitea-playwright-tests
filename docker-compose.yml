@@ -1,5 +1,3 @@
-version: "3"
-
 services:
   gitea:
     image: gitea/gitea:28.4.0
@@ -17,7 +15,8 @@ services:
       - gitea
     environment:
       BASE_WEB_URL: http://gitea:3000
+      CI: "true"
     volumes:
       - ./playwright-report:/app/playwright-report
-    command: sh -c "npx playwright test --project=api"
+    command: sh -c "npx playwright test"
     restart: no
