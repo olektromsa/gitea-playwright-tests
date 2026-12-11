@@ -1,15 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 test('Install Gitea with basic settings', async ({ page }) => {
-    test.setTimeout(120_000);
-
-    // wait for Gitea container to start
-    await expect(async () => {
-        const response = await page.goto('/');
-        expect(response?.ok()).toBe(true);
-    }).toPass({ timeout: 60_000, intervals: [2_000, 5_000] });
+    test.setTimeout(150_000);
 
     const wizardHeading = page.getByRole('heading', { name: 'Initial Configuration' });
+    const exploreLink = page.getByRole('link', { name: 'Explore' });
+
+    // wait for Gitea container to start: it shows either the install wizard or the normal site
+    await expect(async () => {
+        await page.goto('/');
+        await expect(wizardHeading.or(exploreLink)).toBeVisible({ timeout: 5_000 });
+    }).toPass({ timeout: 60_000, intervals: [2_000, 5_000] });
+
     test.skip(!(await wizardHeading.isVisible()), 'Gitea is already installed');
 
     // registration is disabled by default in new Gitea versions
@@ -18,9 +20,9 @@ test('Install Gitea with basic settings', async ({ page }) => {
 
     await page.getByRole('button', { name: 'Install Gitea' }).click();
 
-    // Gitea restarts after install
+    // Gitea restarts after install, until then every URL still shows the wizard
     await expect(async () => {
-        await page.goto('/user/login');
-        await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible({ timeout: 5_000 });
+        await page.goto('/user/sign_up');
+        await expect(page.locator('#user_name')).toBeVisible({ timeout: 5_000 });
     }).toPass({ timeout: 90_000, intervals: [2_000, 5_000] });
 });
