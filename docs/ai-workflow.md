@@ -65,6 +65,18 @@ Possible product bugs found (API vs documented contract / web form):
 | LBL-09 | PATCH with an empty name is rejected | API returns 200 and saves an empty name |
 | LBL-11 | DELETE of a missing label returns 404 (swagger) | API returns 204 |
 
+## Second run: milestones
+
+38 cases (35 API, 3 UI). At the checkpoint the operator excluded 4 low-value cases that only recorded current behaviour, asked to check only the date part of `due_on` so the test does not depend on the server time zone, and asked to keep the permission assertions strict. Result: 34 automated, including the first permission tests in the project (read-only collaborator and non-collaborator get 403), and 5 possible product bugs:
+
+| Case | Expected | Observed on 28.4.0 |
+|---|---|---|
+| MLS-08 | Empty or missing title is rejected | 201, milestone with an empty title |
+| MLS-09 | 51-character title is rejected (web form limit is 50) | 201 |
+| MLS-12 | Unknown `state` on create is rejected | 201, open milestone |
+| MLS-18 | Unknown `state` on edit is rejected | 200, ignored |
+| MLS-35 | Editing an issue to a missing milestone is a 4xx | 500 `milestone does not exist` |
+
 ## Running it
 
 Requirements: [Claude Code](https://docs.claude.com/en/docs/claude-code), Node 22, a running Gitea.

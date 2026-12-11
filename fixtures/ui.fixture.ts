@@ -6,6 +6,7 @@ import MainPage from '../pom/pages/MainPage';
 import CreateRepositoryPage from '../pom/pages/CreateRepositoryPage';
 import RepositoryPage from '../pom/pages/RepositoryPage';
 import LabelsPage from '../pom/pages/LabelsPage';
+import MilestonesPage from '../pom/pages/MilestonesPage';
 
 type UiFixtures = {
     header: Header;
@@ -15,6 +16,7 @@ type UiFixtures = {
     createRepoPage: CreateRepositoryPage;
     repositoryPage: RepositoryPage;
     labelsPage: LabelsPage;
+    milestonesPage: MilestonesPage;
 };
 
 export const test = api.extend<UiFixtures>({
@@ -41,6 +43,7 @@ export const test = api.extend<UiFixtures>({
     },
     repositoryPage: async ({ page }, use) => use(new RepositoryPage(page)),
     labelsPage: async ({ page }, use) => use(new LabelsPage(page)),
+    milestonesPage: async ({ page }, use) => use(new MilestonesPage(page)),
 });
 
 export { expect };

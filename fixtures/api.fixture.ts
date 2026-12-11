@@ -3,12 +3,13 @@ import UserService from '../api/services/UserService';
 import RepositoryService from '../api/services/RepositoryService';
 import LabelService from '../api/services/LabelService';
 import IssueService from '../api/services/IssueService';
+import MilestoneService from '../api/services/MilestoneService';
 import { UserFactory } from '../api/factory/user.factory';
 import { RepoFactory } from '../api/factory/repo.factory';
 import { TestUserCreate, UserResponse } from '../api/DTO/user.dto';
 import { RepoResponse } from '../api/DTO/repo.dto';
 import { IssueResponse } from '../api/DTO/issue.dto';
-import { readToken } from '../test-data/users';
+import { readToken, uniqueSuffix } from '../test-data/users';
 
 type ApiFixtures = {
     userService: UserService;
@@ -18,7 +19,10 @@ type ApiFixtures = {
     labelService: LabelService;
     anonLabelService: LabelService;
     issueService: IssueService;
+    milestoneService: MilestoneService;
+    anonMilestoneService: MilestoneService;
     tempUser: TestUserCreate & { response: UserResponse };
+    tempUserToken: string;
     tempRepo: RepoResponse;
     tempIssue: IssueResponse;
 };
@@ -31,6 +35,8 @@ export const test = base.extend<ApiFixtures>({
     labelService: async ({ request }, use) => use(new LabelService(request, readToken())),
     anonLabelService: async ({ request }, use) => use(new LabelService(request)),
     issueService: async ({ request }, use) => use(new IssueService(request, readToken())),
+    milestoneService: async ({ request }, use) => use(new MilestoneService(request, readToken())),
+    anonMilestoneService: async ({ request }, use) => use(new MilestoneService(request)),
 
     tempUser: async ({ userService }, use) => {
         const user = UserFactory.create();
@@ -38,6 +44,18 @@ export const test = base.extend<ApiFixtures>({
         expect(res.status(), 'create temp user').toBe(201);
         await use({ ...user, response: await res.json() });
         await userService.deleteUserAsAdmin(user.username);
+    },
+
+    // the token is deleted together with tempUser
+    tempUserToken: async ({ userService, tempUser }, use) => {
+        const res = await userService.createAccessTokenWithBasicAuth(tempUser.username, tempUser.password, `token-${uniqueSuffix()}`, [
+            'write:repository',
+            'write:issue',
+            'read:user',
+        ]);
+        expect(res.status(), 'create temp user token').toBe(201);
+        const body: { sha1: string } = await res.json();
+        await use(body.sha1);
     },
 
     tempRepo: async ({ repoService }, use) => {

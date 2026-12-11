@@ -18,4 +18,7 @@ export default class RepositoryService extends BaseService {
     deleteRepo(owner: string, name: string): Promise<APIResponse> {
         return this.request.delete(`/api/v1/repos/${owner}/${name}`, { headers: this.headers });
     }
+    addCollaborator(owner: string, name: string, username: string, permission: 'read' | 'write' | 'admin'): Promise<APIResponse> {
+        return this.request.put(`/api/v1/repos/${owner}/${name}/collaborators/${username}`, { headers: this.headers, data: { permission } });
+    }
 }
