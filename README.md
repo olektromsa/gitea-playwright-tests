@@ -1,5 +1,7 @@
 # Gitea — Playwright UI & API Test Automation
 
+[![E2E tests](https://github.com/Agrimouse-lorex/gitea-playwright-tests/actions/workflows/e2e.yml/badge.svg)](https://github.com/Agrimouse-lorex/gitea-playwright-tests/actions/workflows/e2e.yml) · [Latest Playwright report](https://agrimouse-lorex.github.io/gitea-playwright-tests/)
+
 End-to-end and API test suite for [Gitea](https://about.gitea.com/) (self-hosted Git service), written in **Playwright + TypeScript** and fully containerized with **Docker Compose**, so the application under test and the tests start with one command.
 
 ## Tech stack
@@ -68,7 +70,7 @@ npx playwright test --project=api
 
 ## CI
 
-`.github/workflows/e2e.yml` runs the Docker Compose stack on GitHub Actions (manual trigger), uploads the Playwright report as an artifact and deploys it to GitHub Pages.
+`.github/workflows/e2e.yml` runs the Docker Compose stack on GitHub Actions (manual trigger), uploads the Playwright report as an artifact and deploys it to [GitHub Pages](https://agrimouse-lorex.github.io/gitea-playwright-tests/). Gitea is pinned to `28.4.0` so upstream UI changes do not break the suite.
 
 ## Test data
 
