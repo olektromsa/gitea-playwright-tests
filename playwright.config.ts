@@ -18,9 +18,13 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'install',
+      testMatch: ['setup/001-install-gitea.spec.ts'],
+    },
+    {
       name: 'setup',
-      testMatch: ['setup/**/*.spec.ts'],
-      fullyParallel: false,
+      testMatch: ['setup/002-admin-user.spec.ts'],
+      dependencies: ['install'],
     },
     {
       name: 'api',
