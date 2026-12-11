@@ -1,7 +1,7 @@
 {
-  "name": "gitea-practice",
+  "name": "gitea-playwright-tests",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright + TypeScript UI & API tests for Gitea, run in Docker Compose",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",

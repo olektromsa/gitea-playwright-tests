@@ -1,75 +1,75 @@
-Gitea Playwright Tests — Docker Setup & Usage
+# Gitea — Playwright UI & API Test Automation
 
-- Prereqs: Docker Desktop (or Docker Engine). Node.js is not required if you run everything inside Docker.
+End-to-end and API test suite for [Gitea](https://about.gitea.com/) (self-hosted Git service), written in **Playwright + TypeScript** and fully containerized with **Docker Compose**, so the application under test and the tests start with one command.
 
-Build the image
+## Tech stack
 
-- Run this from the repo root (note the trailing dot — build context):
-- `docker build -t gitea-tests:latest .`
-- If you see: `docker: 'docker buildx build' requires 1 argument` — you forgot the path (`.`).
+- **Playwright Test** (TypeScript) — UI and API testing
+- **Docker / Docker Compose** — Gitea instance + test runner in isolated containers
+- **GitHub Actions** — CI pipeline (Docker Compose run, Playwright report uploaded as an artifact and published to GitHub Pages)
+- **Allure** reporter
 
-Run tests (AUT on your host)
+## Architecture
 
-- Your Playwright config reads `BASE_URL` (defaults to `http://localhost:3000`).
-- To point at a server running on your host machine from inside Linux container, use `host.docker.internal`:
-- `docker run --rm -e BASE_URL=http://host.docker.internal:3000 gitea-tests:latest`
+```
+api/
+  DTO/          request/response models (users, repositories)
+  factory/      test-data factories (unique users, repos)
+  services/     API service layer: MainService, RepositoryService
+pom/
+  pages/        Page Object Model: SignIn, Register, Main, CreateRepository, Organization, ApplicationsSettings
+  modules/      reusable components: Header, UserSettingsMenu
+fixtures/       custom Playwright fixtures (page objects, viewports, authenticated state) merged via mergeTests
+tests/
+  setup/        Gitea installation, user registration, API token (PAT) generation, storage state
+  ui-tests/     sign-in, registration, repository creation, auth fixture
+  api-tests/    users (create / block / unblock), avatar upload/delete, repositories (create / get / patch)
+test-data/      test users, saved storage states
+```
 
-Run tests (AUT in another container)
+Key patterns:
 
-- Create a network once: `docker network create gitea-net`
-- Start Gitea (example): `docker run -d --name gitea --network gitea-net -p 3000:3000 gitea/gitea:latest`
-- Run tests against it: `docker run --rm --network gitea-net -e BASE_URL=http://gitea:3000 gitea-tests:latest`
+- **Page Object Model** with shared `BasePage` and reusable UI modules
+- **Service / DTO / Factory** layer for API tests — tests call services, not raw endpoints
+- **Custom fixtures** for page objects, viewport sizes and pre-authenticated sessions (`storageState`)
+- **Setup project** that installs Gitea, registers a user and generates a Personal Access Token used by the API tests
 
-Run without building a custom image (optional)
+## What is covered
 
-- Use the official Playwright image and mount the project:
-- Install deps: `docker run --rm -v ${PWD}:/app -w /app mcr.microsoft.com/playwright:v1.55.0-jammy npm ci --no-audit --no-fund`
-- Run tests: `docker run --rm -v ${PWD}:/app -w /app -e BASE_URL=http://host.docker.internal:3000 mcr.microsoft.com/playwright:v1.55.0-jammy npm test`
-- This is handy for quick local iterations; the Dockerfile approach is better for CI and reproducibility.
+| Area | Examples |
+|---|---|
+| Setup | Gitea first-run installation, user registration, PAT generation, saving auth state |
+| UI — Auth | Sign in by username / email, empty fields validation, wrong credentials, redirects to Register / Forgot password |
+| UI — Registration | Valid registration, already-registered user error |
+| UI — Repositories | Create repository form: owner, visibility, description, templates, labels, .gitignore, license, object format; full create + delete flow |
+| API — Users | Get users, create user, block / unblock, list blocked users, upload / delete avatar |
+| API — Repositories | Create, get, list, change repository properties |
 
-Image vs Container; run vs start
+## Running the tests
 
-- `docker run` creates a new container from an image and starts it. You pass ports, env vars, volumes here.
-- `docker start` only starts an existing (previously created by `run`) container with the same parameters as before.
-- If you need to change ports/env/volumes, remove the old container and use `docker run` again.
+### One command (Docker Compose)
 
-Do my code changes go into the image?
+```bash
+docker compose up --build --abort-on-container-exit --exit-code-from tests
+docker compose down -v
+```
 
-- Yes, when you rebuild. The Dockerfile contains `COPY . .`, so your repo files are baked into the image at build time.
-- Images are immutable — changes in your working directory do NOT affect an already-built image. Rebuild to include new changes:
-- `docker build -t gitea-tests:latest .`
+Starts Gitea, then runs the `setup` and `api` Playwright projects against `http://gitea:3000`. The HTML report is written to `./playwright-report`.
 
-Git: push this project to your remote
+### Locally against a running Gitea
 
-- Initialize (if needed): `git init`
-- Commit changes: `git add . && git commit -m "chore: initial setup"`
-- Add remote (examples):
-  - Gitea: `git remote add origin http://<your-gitea-host>/<user>/<repo>.git`
-  - GitHub: `git remote add origin https://github.com/<user>/<repo>.git`
-- Push: `git branch -M main` then `git push -u origin main`
+```bash
+npm ci
+npx playwright install
+cp .env.example .env          # BASE_WEB_URL=http://localhost:3000
+npx playwright test --project=setup
+npx playwright test --project=api
+```
 
-Publish image to a registry (optional)
+## CI
 
-- Only needed if CI or others must pull your image.
-- Tag: `docker tag gitea-tests:latest <registry>/<namespace>/gitea-tests:1.0.0`
-- Login: `docker login <registry>`
-- Push: `docker push <registry>/<namespace>/gitea-tests:1.0.0`
+`.github/workflows/e2e.yml` runs the Docker Compose stack on GitHub Actions (manual trigger), uploads the Playwright report as an artifact and deploys it to GitHub Pages.
 
-Notes
+## Test data
 
-- `playwright.config.ts` accepts `BASE_URL`; default is `http://localhost:3000`.
-- This repository has a `.dockerignore` to keep the build context small (node_modules, reports, traces, etc.).
-
-Docker Compose (one command)
-
-- Bring up Gitea and run tests in order: `docker compose up --build --abort-on-container-exit --exit-code-from tests`
-- Cleanup: `docker compose down -v`
-- It will:
-  - Start `gitea` (preseeded to skip setup wizard, SQLite DB)
-  - Create user `qa_user`/`Test123!` for login tests
-  - Build the Playwright tests image and run tests against `http://gitea:3000`
-
-CI pipelines
-
-- Disabled for now. There are no active CI workflows in the repo.
-- You can still run locally: `docker compose up --build --abort-on-container-exit --exit-code-from tests`
+All users and e-mails are synthetic (`qa_user@example.com`); credentials are only valid for the disposable local Gitea container.
