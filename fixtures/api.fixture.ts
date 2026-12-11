@@ -1,10 +1,13 @@
 import { test as base, expect } from '@playwright/test';
 import UserService from '../api/services/UserService';
 import RepositoryService from '../api/services/RepositoryService';
+import LabelService from '../api/services/LabelService';
+import IssueService from '../api/services/IssueService';
 import { UserFactory } from '../api/factory/user.factory';
 import { RepoFactory } from '../api/factory/repo.factory';
 import { TestUserCreate, UserResponse } from '../api/DTO/user.dto';
 import { RepoResponse } from '../api/DTO/repo.dto';
+import { IssueResponse } from '../api/DTO/issue.dto';
 import { readToken } from '../test-data/users';
 
 type ApiFixtures = {
@@ -12,8 +15,12 @@ type ApiFixtures = {
     repoService: RepositoryService;
     anonUserService: UserService;
     anonRepoService: RepositoryService;
+    labelService: LabelService;
+    anonLabelService: LabelService;
+    issueService: IssueService;
     tempUser: TestUserCreate & { response: UserResponse };
     tempRepo: RepoResponse;
+    tempIssue: IssueResponse;
 };
 
 export const test = base.extend<ApiFixtures>({
@@ -21,6 +28,9 @@ export const test = base.extend<ApiFixtures>({
     repoService: async ({ request }, use) => use(new RepositoryService(request, readToken())),
     anonUserService: async ({ request }, use) => use(new UserService(request)),
     anonRepoService: async ({ request }, use) => use(new RepositoryService(request)),
+    labelService: async ({ request }, use) => use(new LabelService(request, readToken())),
+    anonLabelService: async ({ request }, use) => use(new LabelService(request)),
+    issueService: async ({ request }, use) => use(new IssueService(request, readToken())),
 
     tempUser: async ({ userService }, use) => {
         const user = UserFactory.create();
@@ -36,6 +46,14 @@ export const test = base.extend<ApiFixtures>({
         const repo: RepoResponse = await res.json();
         await use(repo);
         await repoService.deleteRepo(repo.owner.login, repo.name);
+    },
+
+    // the issue is deleted together with tempRepo
+    tempIssue: async ({ issueService, tempRepo }, use) => {
+        const res = await issueService.createIssue(tempRepo.owner.login, tempRepo.name, { title: 'Issue created by API tests' });
+        expect(res.status(), 'create temp issue').toBe(201);
+        const issue: IssueResponse = await res.json();
+        await use(issue);
     },
 });
 

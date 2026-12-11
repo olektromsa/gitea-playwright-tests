@@ -11,6 +11,7 @@ export interface RepoPatch {
   description?: string;
   private?: boolean;
   default_branch?: string;
+  archived?: boolean;
 }
 
 export interface RepoResponse {
