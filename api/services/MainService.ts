@@ -2,6 +2,7 @@ import {APIRequestContext, APIResponse, expect} from '@playwright/test'
 import { TestUserCreate, TestUserResponse } from '../DTO/user.dto';
 import { RepoRequest } from '../DTO/repo.dto';
 import fs from 'fs';
+import path from 'path';
 
 export default class MainService {
         private request: APIRequestContext
@@ -99,6 +100,14 @@ export default class MainService {
             })
             return response
         }
+        async getLastUserLogin(): Promise<string> {
+            const getUser = await this.request.get('/api/v1/admin/users', {
+                headers: this.headers
+            })
+            expect(getUser.status()).toBe(200)
+            const users = (await getUser.json()).sort((a: { id: number; }, b: { id: number; }) => b.id - a.id); // newest first
+            return users[0].login
+        }
         async blockUserCheck(username: string) {
             const response = await this.request.get(`/api/v1/user/blocks/${username}`,{
                 headers: this.headers,
@@ -112,7 +121,7 @@ export default class MainService {
             return response
         }
         async avatarPost() {
-            const filePath = 'D:/gitea-docker-lesson-22/gitea-docker/images/Jeff.jpg';
+            const filePath = path.resolve(process.cwd(), 'images/Jeff.jpg');
             const base64img = fs.readFileSync(filePath, {encoding: 'base64'})
             const response = await this.request.post('/api/v1/user/avatar', {
                 headers: this.headers,

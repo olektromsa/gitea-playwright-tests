@@ -98,7 +98,7 @@ test.describe.skip('Basic requests as admin user', () => {
             expect(response.status()).toBe(204);
         })
         test('Upload User Avatar', async() => {
-            const filePath = 'D:/gitea-practice/images/Jeff.jpg';
+            const filePath = path.resolve(process.cwd(), 'images/Jeff.jpg');
             const base64img = fs.readFileSync(filePath, { encoding: 'base64' });
             const response = await api.post(`${apiURL}/user/avatar`, {
                 data: {

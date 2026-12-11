@@ -51,7 +51,8 @@ test.describe('API tests with Service, DTO, Factory architecture', () => {
             })
 
             test('Verify Blocked user',async() => {
-                const request = await mainService.blockUserCheck('QA_Auto_User1762170652099')
+                const lastUser = await mainService.getLastUserLogin()
+                const request = await mainService.blockUserCheck(lastUser)
                 expect(request.status()).toBe(204)
             })
             test('Get the List Of Blocked Users',async() => {

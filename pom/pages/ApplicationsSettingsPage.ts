@@ -17,7 +17,7 @@ export default class ApplicationsSettingsPage extends BasePage {
     packageSelect = this.page.getByLabel('package');
     repositorySelect = this.page.getByLabel('repository');
     userSelect = this.page.getByLabel('user');
-    generatedToken = this.page.locator('.flash-info p');
+    generatedToken = this.page.locator('#new-access-token-value');
 
     async clickGenerateTokenButton() {
         await this.generateTokenButton.click();
