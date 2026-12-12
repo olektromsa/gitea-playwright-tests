@@ -30,7 +30,7 @@ Fix your own mistakes (wrong locator, wrong field name, missing cleanup) and run
 
 If Gitea behaves differently from the expected result and the case is based on a confirmed source, it is a possible product bug:
 - do not change the expected value to make the test pass;
-- mark the test with `test.fail()` and a comment with the observed behaviour, so the suite stays green and the difference stays visible;
+- mark the test with `test.fail(true, 'Gitea <version>: <observed behaviour>')`, no extra comment, so the suite stays green and the reason shows in the HTML report;
 - report it.
 
 If the expectation came from a wrong assumption (the source does not confirm it), fix the case in the cases file and say so in the report.

@@ -16,7 +16,6 @@ export default class ApplicationsSettingsPage extends BasePage {
         if (await this.tokenNameInput.isVisible()) {
             return;
         }
-        // the form is collapsed under a heading when the user already has tokens
         if (await this.generateNewTokenHeading.isVisible()) {
             await this.generateNewTokenHeading.click();
         } else {

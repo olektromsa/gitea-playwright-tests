@@ -5,7 +5,6 @@ import { LabelRequest, LabelResponse } from '../../api/DTO/label.dto';
 import { RepoResponse } from '../../api/DTO/repo.dto';
 import { uniqueSuffix } from '../../test-data/users';
 
-// Labels, issues and their links are removed together with tempRepo.
 
 async function createLabel(labelService: LabelService, repo: RepoResponse, data: LabelRequest): Promise<LabelResponse> {
     const response = await labelService.createLabel(repo.owner.login, repo.name, data);
@@ -121,8 +120,7 @@ test.describe('Labels API tests', () => {
     });
 
     test('Create a label with a 51-character name is rejected', { tag: '@LBL-07' }, async ({ labelService, tempRepo }) => {
-        // Observed on 28.4.0: the API returns 201 and stores the 51-character name (no 50-character limit as in the web form)
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: API accepts a 51-character name (201)');
         const name = 'a'.repeat(51);
         const response = await labelService.createLabel(tempRepo.owner.login, tempRepo.name, { name, color: '#e11d21' });
         expect(response.status()).toBe(422);
@@ -152,8 +150,7 @@ test.describe('Labels API tests', () => {
     });
 
     test('Update a label with an empty name is rejected', { tag: '@LBL-09' }, async ({ labelService, tempRepo }) => {
-        // Observed on 28.4.0: PATCH returns 200 and saves an empty name
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: PATCH saves an empty name (200)');
         const name = `keep-${uniqueSuffix()}`;
         const label = await createLabel(labelService, tempRepo, LabelFactory.create({ name }));
 
@@ -180,8 +177,7 @@ test.describe('Labels API tests', () => {
     });
 
     test('Delete a non-existent label returns 404', { tag: '@LBL-11' }, async ({ labelService, tempRepo }) => {
-        // Observed on 28.4.0: DELETE returns 204 for an already deleted label id
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: DELETE of a deleted label returns 204');
         const label = await createLabel(labelService, tempRepo, LabelFactory.create());
         const firstDelete = await labelService.deleteLabel(tempRepo.owner.login, tempRepo.name, label.id);
         expect(firstDelete.status()).toBe(204);

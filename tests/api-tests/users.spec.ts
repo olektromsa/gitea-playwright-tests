@@ -1,4 +1,5 @@
 import { test, expect } from '../../fixtures/api.fixture';
+import UserService from '../../api/services/UserService';
 import { UserFactory } from '../../api/factory/user.factory';
 import { UserResponse } from '../../api/DTO/user.dto';
 import { ADMIN_USER } from '../../test-data/users';
@@ -99,17 +100,30 @@ test.describe('Block user API tests', () => {
 });
 
 test.describe('Avatar API tests', () => {
-    // both tests change the avatar of the same admin user
-    test.describe.configure({ mode: 'serial' });
+    async function getAvatarUrl(userService: UserService): Promise<string> {
+        const response = await userService.getCurrentUser();
+        expect(response.status()).toBe(200);
+        const user: UserResponse = await response.json();
+        return user.avatar_url;
+    }
 
-    test('Upload avatar', async ({ userService }) => {
+    test('Upload avatar', async ({ request, tempUserToken }) => {
+        const userService = new UserService(request, tempUserToken);
+        const defaultAvatar = await getAvatarUrl(userService);
+
         const response = await userService.uploadAvatar();
         expect(response.status()).toBe(204);
+        expect(await getAvatarUrl(userService)).not.toBe(defaultAvatar);
     });
 
-    test('Delete avatar', async ({ userService }) => {
-        await userService.uploadAvatar();
+    test('Delete avatar', async ({ request, tempUserToken }) => {
+        const userService = new UserService(request, tempUserToken);
+        const defaultAvatar = await getAvatarUrl(userService);
+        const uploadResponse = await userService.uploadAvatar();
+        expect(uploadResponse.status()).toBe(204);
+
         const response = await userService.deleteAvatar();
         expect(response.status()).toBe(204);
+        expect(await getAvatarUrl(userService)).toBe(defaultAvatar);
     });
 });

@@ -6,9 +6,8 @@ export default class MilestoneService extends BaseService {
     listMilestones(owner: string, repo: string, query: MilestoneListQuery = {}): Promise<APIResponse> {
         return this.request.get(`/api/v1/repos/${owner}/${repo}/milestones`, { headers: this.headers, params: { ...query } });
     }
-    // id is the numeric id or the milestone title
-    getMilestone(owner: string, repo: string, id: number | string): Promise<APIResponse> {
-        return this.request.get(`/api/v1/repos/${owner}/${repo}/milestones/${encodeURIComponent(id)}`, { headers: this.headers });
+    getMilestone(owner: string, repo: string, idOrTitle: number | string): Promise<APIResponse> {
+        return this.request.get(`/api/v1/repos/${owner}/${repo}/milestones/${encodeURIComponent(idOrTitle)}`, { headers: this.headers });
     }
     createMilestone(owner: string, repo: string, milestone: MilestoneRequest): Promise<APIResponse> {
         return this.request.post(`/api/v1/repos/${owner}/${repo}/milestones`, { headers: this.headers, data: milestone });

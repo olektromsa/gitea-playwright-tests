@@ -37,5 +37,5 @@ Rules:
 - Locators: `getByRole`, `getByLabel`, `getByText`, form ids. No XPath, no CSS chains, no auto-generated ids.
 - No `waitForTimeout`, no `console.log`, no `test.skip` without a reason.
 - Save the response in a variable, then assert. No nested `await` in one line.
-- Test titles start with a capital letter. Comments only where the code cannot explain the reason.
+- Test titles start with a capital letter. Comments only where the code cannot explain the reason: no file-level summaries, no comments that repeat a fixture or method name, a parameter name instead of a comment about what an argument means (`idOrTitle`). Expected failures carry their reason in `test.fail(true, '...')`, not in a comment.
 - UI tests that need a signed-in user: `test.use({ storageState: STORAGE_STATE })`.

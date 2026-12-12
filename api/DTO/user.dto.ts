@@ -10,5 +10,6 @@ export interface UserResponse {
   login: string;
   email: string;
   is_admin: boolean;
+  avatar_url: string;
   created: string;
 }

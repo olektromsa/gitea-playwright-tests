@@ -46,12 +46,11 @@ export const test = base.extend<ApiFixtures>({
         await userService.deleteUserAsAdmin(user.username);
     },
 
-    // the token is deleted together with tempUser
     tempUserToken: async ({ userService, tempUser }, use) => {
         const res = await userService.createAccessTokenWithBasicAuth(tempUser.username, tempUser.password, `token-${uniqueSuffix()}`, [
             'write:repository',
             'write:issue',
-            'read:user',
+            'write:user',
         ]);
         expect(res.status(), 'create temp user token').toBe(201);
         const body: { sha1: string } = await res.json();
@@ -66,7 +65,6 @@ export const test = base.extend<ApiFixtures>({
         await repoService.deleteRepo(repo.owner.login, repo.name);
     },
 
-    // the issue is deleted together with tempRepo
     tempIssue: async ({ issueService, tempRepo }, use) => {
         const res = await issueService.createIssue(tempRepo.owner.login, tempRepo.name, { title: 'Issue created by API tests' });
         expect(res.status(), 'create temp issue').toBe(201);

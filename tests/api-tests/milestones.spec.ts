@@ -7,7 +7,6 @@ import { IssueRequest, IssueResponse } from '../../api/DTO/issue.dto';
 import { RepoResponse } from '../../api/DTO/repo.dto';
 import { uniqueSuffix } from '../../test-data/users';
 
-// Milestones and issues are removed together with tempRepo.
 
 const WRITE_PERMISSION_ERROR = 'user should have a permission to write to a repo';
 
@@ -133,8 +132,7 @@ test.describe('Milestones API tests', () => {
     });
 
     test('Create a milestone without a title is rejected (possible product bug)', { tag: '@MLS-08' }, async ({ milestoneService, tempRepo }) => {
-        // Observed on 28.4.0: both requests return 201 and create a milestone with an empty title
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: milestone without a title is created (201)');
         const emptyTitleResponse = await milestoneService.createMilestone(tempRepo.owner.login, tempRepo.name, { title: '' });
         expect(emptyTitleResponse.status()).toBe(422);
 
@@ -146,8 +144,7 @@ test.describe('Milestones API tests', () => {
     });
 
     test('Create a milestone with a 51-character title is rejected (possible product bug)', { tag: '@MLS-09' }, async ({ milestoneService, tempRepo }) => {
-        // Observed on 28.4.0: the API returns 201 and stores the 51-character title (no 50-character limit as in the web form)
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: API accepts a 51-character title (201)');
         const title = 'a'.repeat(51);
         const response = await milestoneService.createMilestone(tempRepo.owner.login, tempRepo.name, { title });
         expect(response.status()).toBe(422);
@@ -168,8 +165,7 @@ test.describe('Milestones API tests', () => {
     });
 
     test('Create a milestone with an unknown state is rejected (possible product bug)', { tag: '@MLS-12' }, async ({ milestoneService, tempRepo }) => {
-        // Observed on 28.4.0: the API returns 201 and creates an open milestone, the unknown state is ignored
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: unknown state on create is ignored (201)');
         const title = `bad-state-${uniqueSuffix()}`;
         const response = await milestoneService.createMilestone(tempRepo.owner.login, tempRepo.name, { title, state: 'foo' });
         expect(response.status()).toBe(422);
@@ -190,7 +186,6 @@ test.describe('Milestones API tests', () => {
         expect(updateResponse.status()).toBe(200);
         const updated: MilestoneResponse = await updateResponse.json();
         expect(updated).toMatchObject({ title: `new-${suffix}`, description: 'new' });
-        // Only the date part is checked: PATCH stores the end of the day in the server time zone.
         expect(updated.due_on?.slice(0, 10)).toBe('2030-02-20');
 
         const fetched = await getMilestone(milestoneService, tempRepo, milestone.id);
@@ -259,8 +254,7 @@ test.describe('Milestones API tests', () => {
     });
 
     test('Update a milestone with an unknown state is rejected (possible product bug)', { tag: '@MLS-18' }, async ({ milestoneService, tempRepo }) => {
-        // Observed on 28.4.0: PATCH returns 200 and the milestone stays open, the unknown state is ignored
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: unknown state on edit is ignored (200)');
         const milestone = await createMilestone(milestoneService, tempRepo, { title: `state-${uniqueSuffix()}` });
 
         const updateResponse = await milestoneService.updateMilestone(tempRepo.owner.login, tempRepo.name, milestone.id, { state: 'foo' });
@@ -463,8 +457,7 @@ test.describe('Milestones API tests', () => {
     });
 
     test('Edit an issue with a non-existent milestone id is rejected with a client error (possible product bug)', { tag: '@MLS-35' }, async ({ issueService, tempRepo, tempIssue }) => {
-        // Observed on 28.4.0: PATCH returns 500 with message 'milestone does not exist [id: 99999, repo_id: <id>]'
-        test.fail();
+        test.fail(true, 'Gitea 28.4.0: missing milestone on issue edit returns 500');
         const updateResponse = await issueService.updateIssue(tempRepo.owner.login, tempRepo.name, tempIssue.number, { milestone: 99999 });
         expect(updateResponse.status()).toBeGreaterThanOrEqual(400);
         expect(updateResponse.status()).toBeLessThan(500);

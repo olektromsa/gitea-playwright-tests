@@ -6,7 +6,6 @@ test('Install Gitea with basic settings', async ({ page }) => {
     const wizardHeading = page.getByRole('heading', { name: 'Initial Configuration' });
     const exploreLink = page.getByRole('link', { name: 'Explore' });
 
-    // wait for Gitea container to start: it shows either the install wizard or the normal site
     await expect(async () => {
         await page.goto('/');
         await expect(wizardHeading.or(exploreLink)).toBeVisible({ timeout: 5_000 });
@@ -14,7 +13,7 @@ test('Install Gitea with basic settings', async ({ page }) => {
 
     test.skip(!(await wizardHeading.isVisible()), 'Gitea is already installed');
 
-    // a plain `gitea web` suggests MySQL, the Docker image suggests SQLite
+    // plain `gitea web` defaults to MySQL
     const dbTypeDropdown = page.locator('.ui.dropdown').filter({ has: page.locator('#db_type') });
     if ((await page.locator('#db_type').inputValue()) !== 'sqlite3') {
         await dbTypeDropdown.click();
@@ -28,7 +27,7 @@ test('Install Gitea with basic settings', async ({ page }) => {
 
     await page.getByRole('button', { name: 'Install Gitea' }).click();
 
-    // Gitea restarts after install, until then every URL still shows the wizard
+    // Gitea restarts after install
     await expect(async () => {
         await page.goto('/user/sign_up');
         await expect(page.locator('#user_name')).toBeVisible({ timeout: 5_000 });

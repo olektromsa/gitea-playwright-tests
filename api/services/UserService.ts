@@ -19,7 +19,6 @@ export default class UserService extends BaseService {
         return this.request.delete(`/api/v1/admin/users/${username}?purge=true`, { headers: this.headers });
     }
 
-    // POST /users/{username}/tokens accepts only basic auth
     createAccessTokenWithBasicAuth(username: string, password: string, name: string, scopes: string[]): Promise<APIResponse> {
         const basic = Buffer.from(`${username}:${password}`).toString('base64');
         return this.request.post(`/api/v1/users/${username}/tokens`, {

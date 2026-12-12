@@ -16,7 +16,6 @@ test('Register admin user, save session and API token', async ({ page, request }
         await registerPage.openPage();
         await registerPage.register(ADMIN_USER.username, ADMIN_USER.email, ADMIN_USER.password);
 
-        // user already exists when Gitea was installed earlier
         if (await registerPage.errorMessage.isVisible()) {
             const signInPage = new SignInPage(page);
             await signInPage.openPage();

@@ -8,7 +8,6 @@ export default class MilestonesPage extends BasePage {
     private readonly descriptionField: Locator = this.page.getByRole('textbox', { name: 'Description' });
     private readonly createButton: Locator = this.page.getByRole('button', { name: 'Create Milestone' });
     private readonly updateButton: Locator = this.page.getByRole('button', { name: 'Update Milestone' });
-    // the confirm dialog is a visible copy of the hidden #repo-milestone-delete-modal template
     readonly deleteModal: Locator = this.page.locator('.ui.modal').filter({ hasText: 'Delete Milestone', visible: true });
     readonly deleteModalHeader: Locator = this.deleteModal.locator('.header');
     private readonly milestoneList: Locator = this.page.locator('.milestone-list');
